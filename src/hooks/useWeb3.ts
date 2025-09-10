@@ -31,7 +31,7 @@ export const useWeb3 = () => {
     setState(prev => ({ ...prev, isConnecting: true, error: null }));
 
     try {
-      const provider = new ethers.BrowserProvider(window.ethereum);
+      const provider = new ethers.BrowserProvider(window.ethereum as unknown as ethers.Eip1193Provider);
       await provider.send('eth_requestAccounts', []);
       const signer = await provider.getSigner();
       const account = await signer.getAddress();
@@ -98,7 +98,7 @@ export const useWeb3 = () => {
       if (typeof window === 'undefined' || !window.ethereum) return;
 
       try {
-        const provider = new ethers.BrowserProvider(window.ethereum);
+        const provider = new ethers.BrowserProvider(window.ethereum as unknown as ethers.Eip1193Provider);
         const accounts = await provider.listAccounts();
         
         if (accounts.length > 0) {
