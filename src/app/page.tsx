@@ -1,7 +1,16 @@
+'use client';
+
+import { useWeb3Context } from '../contexts/Web3Context';
 import Link from 'next/link';
-import { TrendingUp, Shield, Globe, Users } from 'lucide-react';
+import { TrendingUp, Shield, Globe, Users, Wallet } from 'lucide-react';
 
 export default function Home() {
+  const { account, balance, connectWallet, isConnecting, isConnected } = useWeb3Context();
+
+  const formatAddress = (address: string) => {
+    return `${address.slice(0, 6)}...${address.slice(-4)}`;
+  };
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-green-50 to-blue-50">
       {/* Header */}
@@ -18,9 +27,30 @@ export default function Home() {
               <Link href="/esg" className="text-gray-600 hover:text-gray-900">ESG</Link>
               <Link href="/dashboard" className="text-gray-600 hover:text-gray-900">대시보드</Link>
             </nav>
-            <button className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg">
-              지갑 연결
-            </button>
+            {isConnected ? (
+              <div className="flex items-center bg-green-100 px-4 py-2 rounded-lg">
+                <Wallet className="h-4 w-4 text-green-600 mr-2" />
+                <div className="text-green-800">
+                  <div className="text-sm font-medium">{formatAddress(account!)}</div>
+                  <div className="text-xs">{parseFloat(balance!).toFixed(4)} ETH</div>
+                </div>
+              </div>
+            ) : (
+              <button 
+                onClick={connectWallet}
+                disabled={isConnecting}
+                className="bg-green-600 hover:bg-green-700 disabled:bg-gray-400 text-white px-4 py-2 rounded-lg flex items-center"
+              >
+                {isConnecting ? (
+                  <>
+                    <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+                    연결 중...
+                  </>
+                ) : (
+                  '지갑 연결'
+                )}
+              </button>
+            )}
           </div>
         </div>
       </header>

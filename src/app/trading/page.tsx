@@ -2,7 +2,8 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, TrendingUp, TrendingDown, Globe, Wallet } from 'lucide-react';
+import { ArrowLeft, TrendingUp, TrendingDown, Globe, Wallet, AlertCircle, CheckCircle } from 'lucide-react';
+import { useWeb3Context } from '../../contexts/Web3Context';
 
 interface CarbonCredit {
   id: string;
@@ -13,6 +14,16 @@ interface CarbonCredit {
   volume: number;
   verified: boolean;
   location: string;
+}
+
+interface Transaction {
+  id: string;
+  type: 'buy' | 'sell';
+  creditId: string;
+  amount: number;
+  price: number;
+  timestamp: Date;
+  status: 'pending' | 'completed' | 'failed';
 }
 
 const mockCarbonCredits: CarbonCredit[] = [
@@ -59,17 +70,76 @@ const mockCarbonCredits: CarbonCredit[] = [
 ];
 
 export default function TradingPage() {
+  const { account, balance, connectWallet, isConnecting, error, isConnected } = useWeb3Context();
   const [selectedCredit, setSelectedCredit] = useState<CarbonCredit | null>(null);
   const [orderType, setOrderType] = useState<'buy' | 'sell'>('buy');
   const [amount, setAmount] = useState('');
-  const [walletConnected, setWalletConnected] = useState(false);
+  const [transactions, setTransactions] = useState<Transaction[]>([]);
+  const [isProcessing, setIsProcessing] = useState(false);
+  const [notification, setNotification] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
 
-  const handleConnectWallet = () => {
-    setWalletConnected(true);
+  const showNotification = (type: 'success' | 'error', message: string) => {
+    setNotification({ type, message });
+    setTimeout(() => setNotification(null), 5000);
+  };
+
+  const executeOrder = async () => {
+    if (!selectedCredit || !amount || !isConnected) return;
+
+    setIsProcessing(true);
+    
+    try {
+      // 시뮬레이션: 실제로는 스마트 컨트랙트 호출
+      await new Promise(resolve => setTimeout(resolve, 2000));
+
+      const newTransaction: Transaction = {
+        id: Math.random().toString(36).substr(2, 9),
+        type: orderType,
+        creditId: selectedCredit.id,
+        amount: parseFloat(amount),
+        price: selectedCredit.price,
+        timestamp: new Date(),
+        status: Math.random() > 0.1 ? 'completed' : 'failed' // 90% 성공률
+      };
+
+      setTransactions(prev => [newTransaction, ...prev]);
+      
+      if (newTransaction.status === 'completed') {
+        showNotification('success', `${orderType === 'buy' ? '매수' : '매도'} 주문이 성공적으로 완료되었습니다.`);
+        setAmount('');
+        setSelectedCredit(null);
+      } else {
+        showNotification('error', '거래 처리 중 오류가 발생했습니다. 다시 시도해 주세요.');
+      }
+    } catch (error: any) {
+      showNotification('error', error.message || '거래 실행에 실패했습니다.');
+    } finally {
+      setIsProcessing(false);
+    }
+  };
+
+  const formatAddress = (address: string) => {
+    return `${address.slice(0, 6)}...${address.slice(-4)}`;
   };
 
   return (
     <div className="min-h-screen bg-gray-50">
+      {/* Notification */}
+      {notification && (
+        <div className={`fixed top-4 right-4 z-50 p-4 rounded-lg shadow-lg flex items-center ${
+          notification.type === 'success' 
+            ? 'bg-green-100 text-green-800 border border-green-200' 
+            : 'bg-red-100 text-red-800 border border-red-200'
+        }`}>
+          {notification.type === 'success' ? (
+            <CheckCircle className="h-5 w-5 mr-2" />
+          ) : (
+            <AlertCircle className="h-5 w-5 mr-2" />
+          )}
+          {notification.message}
+        </div>
+      )}
+
       {/* Header */}
       <header className="bg-white shadow-sm border-b">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -82,17 +152,31 @@ export default function TradingPage() {
               <h1 className="text-2xl font-bold text-gray-900">탄소배출권 거래</h1>
             </div>
             <div className="flex items-center space-x-4">
-              {walletConnected ? (
+              {error && (
+                <div className="text-red-600 text-sm">{error}</div>
+              )}
+              {isConnected ? (
                 <div className="flex items-center bg-green-100 px-4 py-2 rounded-lg">
                   <Wallet className="h-4 w-4 text-green-600 mr-2" />
-                  <span className="text-green-800 text-sm">지갑 연결됨</span>
+                  <div className="text-green-800">
+                    <div className="text-sm font-medium">{formatAddress(account!)}</div>
+                    <div className="text-xs">{parseFloat(balance!).toFixed(4)} ETH</div>
+                  </div>
                 </div>
               ) : (
                 <button 
-                  onClick={handleConnectWallet}
-                  className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg"
+                  onClick={connectWallet}
+                  disabled={isConnecting}
+                  className="bg-green-600 hover:bg-green-700 disabled:bg-gray-400 text-white px-4 py-2 rounded-lg flex items-center"
                 >
-                  지갑 연결
+                  {isConnecting ? (
+                    <>
+                      <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+                      연결 중...
+                    </>
+                  ) : (
+                    '지갑 연결'
+                  )}
                 </button>
               )}
             </div>
@@ -150,7 +234,7 @@ export default function TradingPage() {
                             onClick={() => setSelectedCredit(credit)}
                             className="bg-green-600 hover:bg-green-700 text-white px-3 py-1 rounded text-sm"
                           >
-                            거래
+                            선택
                           </button>
                         </td>
                       </tr>
@@ -159,6 +243,36 @@ export default function TradingPage() {
                 </table>
               </div>
             </div>
+
+            {/* Recent Transactions */}
+            {transactions.length > 0 && (
+              <div className="mt-6 bg-white rounded-lg shadow p-6">
+                <h3 className="text-lg font-semibold mb-4">최근 거래 내역</h3>
+                <div className="space-y-3">
+                  {transactions.slice(0, 5).map((transaction) => (
+                    <div key={transaction.id} className="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+                      <div>
+                        <div className={`text-sm font-medium ${transaction.type === 'buy' ? 'text-green-600' : 'text-red-600'}`}>
+                          {transaction.type === 'buy' ? '매수' : '매도'} {transaction.amount} tCO2eq
+                        </div>
+                        <div className="text-xs text-gray-500">
+                          ${transaction.price}/tCO2eq - {transaction.timestamp.toLocaleString('ko-KR')}
+                        </div>
+                      </div>
+                      <div className={`px-2 py-1 text-xs rounded-full ${
+                        transaction.status === 'completed' 
+                          ? 'bg-green-100 text-green-800'
+                          : transaction.status === 'pending'
+                          ? 'bg-yellow-100 text-yellow-800'
+                          : 'bg-red-100 text-red-800'
+                      }`}>
+                        {transaction.status === 'completed' ? '완료' : transaction.status === 'pending' ? '진행중' : '실패'}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Trading Panel */}
@@ -206,7 +320,7 @@ export default function TradingPage() {
 
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">
-                      수량
+                      수량 (tCO2eq)
                     </label>
                     <input 
                       type="number"
@@ -214,6 +328,8 @@ export default function TradingPage() {
                       onChange={(e) => setAmount(e.target.value)}
                       className="w-full border rounded-lg px-3 py-2"
                       placeholder="거래할 톤 수를 입력하세요"
+                      min="0"
+                      step="0.01"
                     />
                   </div>
 
@@ -235,19 +351,28 @@ export default function TradingPage() {
                   )}
 
                   <button 
-                    disabled={!walletConnected || !amount}
+                    onClick={executeOrder}
+                    disabled={!isConnected || !amount || isProcessing}
                     className={`w-full py-3 px-4 rounded-lg font-medium ${
-                      walletConnected && amount
+                      isConnected && amount && !isProcessing
                         ? orderType === 'buy' 
                           ? 'bg-green-600 hover:bg-green-700 text-white'
                           : 'bg-red-600 hover:bg-red-700 text-white'
                         : 'bg-gray-300 text-gray-500 cursor-not-allowed'
                     }`}
                   >
-                    {!walletConnected 
-                      ? '지갑을 먼저 연결하세요' 
-                      : `${orderType === 'buy' ? '매수' : '매도'} 주문`
-                    }
+                    {isProcessing ? (
+                      <>
+                        <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2 inline-block"></div>
+                        처리중...
+                      </>
+                    ) : !isConnected ? (
+                      '지갑을 먼저 연결하세요' 
+                    ) : !amount ? (
+                      '수량을 입력하세요'
+                    ) : (
+                      `${orderType === 'buy' ? '매수' : '매도'} 주문`
+                    )}
                   </button>
                 </div>
               ) : (
