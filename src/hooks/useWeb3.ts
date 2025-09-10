@@ -81,13 +81,13 @@ export const useWeb3 = () => {
       window.location.reload();
     };
 
-    window.ethereum.on('accountsChanged', handleAccountsChanged);
-    window.ethereum.on('chainChanged', handleChainChanged);
+    (window.ethereum as any).on('accountsChanged', handleAccountsChanged);
+    (window.ethereum as any).on('chainChanged', handleChainChanged);
 
     return () => {
-      if (window.ethereum.removeListener) {
-        window.ethereum.removeListener('accountsChanged', handleAccountsChanged);
-        window.ethereum.removeListener('chainChanged', handleChainChanged);
+      if ((window.ethereum as any).removeListener) {
+        (window.ethereum as any).removeListener('accountsChanged', handleAccountsChanged);
+        (window.ethereum as any).removeListener('chainChanged', handleChainChanged);
       }
     };
   }, [state.account, connectWallet, disconnect]);
