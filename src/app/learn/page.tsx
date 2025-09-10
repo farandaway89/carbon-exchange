@@ -220,7 +220,7 @@ export default function LearnPage() {
             <div className="bg-white rounded-lg p-6 shadow">
               <h3 className="font-semibold mb-2">UNFCCC 기후변화협약</h3>
               <p className="text-gray-600 text-sm mb-4">국제 탄소 시장의 공식 가이드라인</p>
-              <a href="#" className="text-blue-600 hover:text-blue-800 text-sm flex items-center">
+              <a href="https://unfccc.int/process/the-kyoto-protocol/mechanisms" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:text-blue-800 text-sm flex items-center">
                 자세히 보기 <ExternalLink className="h-3 w-3 ml-1" />
               </a>
             </div>
@@ -228,7 +228,7 @@ export default function LearnPage() {
             <div className="bg-white rounded-lg p-6 shadow">
               <h3 className="font-semibold mb-2">Verra VCS 표준</h3>
               <p className="text-gray-600 text-sm mb-4">세계 최대 자발적 탄소 표준</p>
-              <a href="#" className="text-blue-600 hover:text-blue-800 text-sm flex items-center">
+              <a href="https://verra.org/programs/verified-carbon-standard/" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:text-blue-800 text-sm flex items-center">
                 자세히 보기 <ExternalLink className="h-3 w-3 ml-1" />
               </a>
             </div>
@@ -236,7 +236,7 @@ export default function LearnPage() {
             <div className="bg-white rounded-lg p-6 shadow">
               <h3 className="font-semibold mb-2">Gold Standard</h3>
               <p className="text-gray-600 text-sm mb-4">지속가능발전 중심의 탄소 표준</p>
-              <a href="#" className="text-blue-600 hover:text-blue-800 text-sm flex items-center">
+              <a href="https://www.goldstandard.org/" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:text-blue-800 text-sm flex items-center">
                 자세히 보기 <ExternalLink className="h-3 w-3 ml-1" />
               </a>
             </div>
