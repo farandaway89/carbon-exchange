@@ -4,8 +4,8 @@ import React, { createContext, useContext, ReactNode } from 'react';
 import { useWeb3 } from '../hooks/useWeb3';
 
 interface Web3ContextType {
-  provider: any;
-  signer: any;
+  provider: unknown;
+  signer: unknown;
   account: string | null;
   balance: string | null;
   isConnecting: boolean;

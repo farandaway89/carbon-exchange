@@ -45,11 +45,11 @@ export const useWeb3 = () => {
         isConnecting: false,
         error: null,
       });
-    } catch (error: any) {
+    } catch (error: unknown) {
       setState(prev => ({
         ...prev,
         isConnecting: false,
-        error: error.message || '지갑 연결에 실패했습니다.',
+        error: error instanceof Error ? error.message : String(error) || '지갑 연결에 실패했습니다.',
       }));
     }
   }, []);
@@ -123,6 +123,6 @@ export const useWeb3 = () => {
 // TypeScript declaration for window.ethereum
 declare global {
   interface Window {
-    ethereum?: any;
+    ethereum?: unknown;
   }
 }

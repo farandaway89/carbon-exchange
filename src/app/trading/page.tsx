@@ -111,8 +111,8 @@ export default function TradingPage() {
       } else {
         showNotification('error', '거래 처리 중 오류가 발생했습니다. 다시 시도해 주세요.');
       }
-    } catch (error: any) {
-      showNotification('error', error.message || '거래 실행에 실패했습니다.');
+    } catch (error: unknown) {
+      showNotification('error', error instanceof Error ? error.message : String(error) || '거래 실행에 실패했습니다.');
     } finally {
       setIsProcessing(false);
     }

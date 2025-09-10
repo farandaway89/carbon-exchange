@@ -143,8 +143,8 @@ export default function ESGPage() {
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {selectedCategory.metrics.map((metric, index) => (
-                      <div key={index} className="border rounded-lg p-4">
+                    {selectedCategory.metrics.map((metric) => (
+                      <div key={metric.name} className="border rounded-lg p-4">
                         <div className="flex justify-between items-start mb-2">
                           <h4 className="font-medium text-gray-900">{metric.name}</h4>
                           <CheckCircle className="h-5 w-5 text-green-500" />
