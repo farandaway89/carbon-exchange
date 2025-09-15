@@ -2,18 +2,7 @@
 
 import React, { createContext, useContext, ReactNode } from 'react';
 import { useWeb3 } from '../hooks/useWeb3';
-
-interface Web3ContextType {
-  provider: unknown;
-  signer: unknown;
-  account: string | null;
-  balance: string | null;
-  isConnecting: boolean;
-  error: string | null;
-  connectWallet: () => Promise<void>;
-  disconnect: () => void;
-  isConnected: boolean;
-}
+import { Web3ContextType } from '../types/web3';
 
 const Web3Context = createContext<Web3ContextType | undefined>(undefined);
 

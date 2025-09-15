@@ -3,13 +3,12 @@
 import { useWeb3Context } from '../contexts/Web3Context';
 import Link from 'next/link';
 import { TrendingUp, Shield, Globe, Users, Wallet } from 'lucide-react';
+import { formatAddress } from '../utils/validation';
+import { Button, LoadingSpinner } from '../components/ui';
 
 export default function Home() {
-  const { account, balance, connectWallet, isConnecting, isConnected } = useWeb3Context();
+  const { account, balance, connectWallet, connectSimulation, isConnecting, isConnected } = useWeb3Context();
 
-  const formatAddress = (address: string) => {
-    return `${address.slice(0, 6)}...${address.slice(-4)}`;
-  };
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-green-50 to-blue-50">
@@ -21,11 +20,19 @@ export default function Home() {
               <Globe className="h-8 w-8 text-green-600 mr-2" />
               <h1 className="text-2xl font-bold text-gray-900">Carbon Exchange</h1>
             </div>
-            <nav className="flex space-x-8">
-              <Link href="/" className="text-gray-600 hover:text-gray-900">홈</Link>
-              <Link href="/trading" className="text-gray-600 hover:text-gray-900">거래</Link>
-              <Link href="/esg" className="text-gray-600 hover:text-gray-900">ESG</Link>
-              <Link href="/dashboard" className="text-gray-600 hover:text-gray-900">대시보드</Link>
+            <nav className="flex space-x-8" role="navigation" aria-label="주요 메뉴">
+              <Link href="/" className="text-gray-600 hover:text-gray-900 transition-colors focus:outline-none focus:ring-2 focus:ring-green-500 rounded px-2 py-1">
+                홈
+              </Link>
+              <Link href="/trading" className="text-gray-600 hover:text-gray-900 transition-colors focus:outline-none focus:ring-2 focus:ring-green-500 rounded px-2 py-1">
+                거래
+              </Link>
+              <Link href="/esg" className="text-gray-600 hover:text-gray-900 transition-colors focus:outline-none focus:ring-2 focus:ring-green-500 rounded px-2 py-1">
+                ESG
+              </Link>
+              <Link href="/dashboard" className="text-gray-600 hover:text-gray-900 transition-colors focus:outline-none focus:ring-2 focus:ring-green-500 rounded px-2 py-1">
+                대시보드
+              </Link>
             </nav>
             {isConnected ? (
               <div className="flex items-center bg-green-100 px-4 py-2 rounded-lg">
@@ -36,20 +43,33 @@ export default function Home() {
                 </div>
               </div>
             ) : (
-              <button 
-                onClick={connectWallet}
-                disabled={isConnecting}
-                className="bg-green-600 hover:bg-green-700 disabled:bg-gray-400 text-white px-4 py-2 rounded-lg flex items-center"
-              >
-                {isConnecting ? (
-                  <>
-                    <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
-                    연결 중...
-                  </>
-                ) : (
-                  '지갑 연결'
-                )}
-              </button>
+              <div className="flex space-x-2">
+                <Button
+                  onClick={connectWallet}
+                  disabled={isConnecting}
+                  variant="primary"
+                  size="sm"
+                  icon={isConnecting ? undefined : Wallet}
+                  aria-label="MetaMask 지갑 연결"
+                >
+                  {isConnecting ? (
+                    <>
+                      <LoadingSpinner size="sm" className="mr-2" />
+                      연결 중...
+                    </>
+                  ) : (
+                    'MetaMask'
+                  )}
+                </Button>
+                <Button
+                  onClick={connectSimulation}
+                  variant="secondary"
+                  size="sm"
+                  aria-label="시뮬레이션 모드로 연결"
+                >
+                  시뮬레이션
+                </Button>
+              </div>
             )}
           </div>
         </div>

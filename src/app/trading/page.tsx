@@ -4,27 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, TrendingUp, TrendingDown, Globe, Wallet, AlertCircle, CheckCircle } from 'lucide-react';
 import { useWeb3Context } from '../../contexts/Web3Context';
-
-interface CarbonCredit {
-  id: string;
-  name: string;
-  type: string;
-  price: number;
-  change: number;
-  volume: number;
-  verified: boolean;
-  location: string;
-}
-
-interface Transaction {
-  id: string;
-  type: 'buy' | 'sell';
-  creditId: string;
-  amount: number;
-  price: number;
-  timestamp: Date;
-  status: 'pending' | 'completed' | 'failed';
-}
+import { CarbonCredit, Transaction, Notification } from '../../types';
 
 const mockCarbonCredits: CarbonCredit[] = [
   {
@@ -70,13 +50,13 @@ const mockCarbonCredits: CarbonCredit[] = [
 ];
 
 export default function TradingPage() {
-  const { account, balance, connectWallet, isConnecting, error, isConnected } = useWeb3Context();
+  const { account, balance, connectWallet, connectSimulation, isConnecting, error, isConnected } = useWeb3Context();
   const [selectedCredit, setSelectedCredit] = useState<CarbonCredit | null>(null);
   const [orderType, setOrderType] = useState<'buy' | 'sell'>('buy');
   const [amount, setAmount] = useState('');
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [isProcessing, setIsProcessing] = useState(false);
-  const [notification, setNotification] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
+  const [notification, setNotification] = useState<Notification | null>(null);
 
   const showNotification = (type: 'success' | 'error', message: string) => {
     setNotification({ type, message });
@@ -164,20 +144,28 @@ export default function TradingPage() {
                   </div>
                 </div>
               ) : (
-                <button 
-                  onClick={connectWallet}
-                  disabled={isConnecting}
-                  className="bg-green-600 hover:bg-green-700 disabled:bg-gray-400 text-white px-4 py-2 rounded-lg flex items-center"
-                >
-                  {isConnecting ? (
-                    <>
-                      <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
-                      연결 중...
-                    </>
-                  ) : (
-                    '지갑 연결'
-                  )}
-                </button>
+                <div className="flex space-x-2">
+                  <button 
+                    onClick={connectWallet}
+                    disabled={isConnecting}
+                    className="bg-green-600 hover:bg-green-700 disabled:bg-gray-400 text-white px-3 py-2 rounded-lg flex items-center text-sm"
+                  >
+                    {isConnecting ? (
+                      <>
+                        <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+                        연결 중...
+                      </>
+                    ) : (
+                      'MetaMask'
+                    )}
+                  </button>
+                  <button 
+                    onClick={connectSimulation}
+                    className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded-lg text-sm"
+                  >
+                    시뮬레이션
+                  </button>
+                </div>
               )}
             </div>
           </div>
