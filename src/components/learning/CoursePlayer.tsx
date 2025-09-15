@@ -428,14 +428,19 @@ export default function CoursePlayer({ courseId, onComplete, onBack }: CoursePla
   const course = getCourseData(courseId);
   const lesson = course.lessons[currentLesson];
 
-  // 동영상 재생 시뮬레이션
+  // 동영상 재생 시뮬레이션 (실제 강의 시간에 맞춤)
   useEffect(() => {
     let interval: NodeJS.Timeout;
 
     if (isPlaying && lesson.content.type === 'video') {
+      // 데모용 빠른 속도 (실제 15분을 3분으로 압축)
+      const demoSpeed = 5; // 5배속
+      const totalDuration = (15 * 60 * 1000) / demoSpeed; // 3분으로 압축
+      const updateInterval = totalDuration / 100; // 100단계로 나눔 = 1.8초마다 1% 진행
+
       interval = setInterval(() => {
         setProgress(prev => {
-          const newProgress = prev + 2;
+          const newProgress = prev + 1;
 
           // 세그먼트 진행
           const segmentProgress = Math.floor((newProgress / 100) * lesson.content.segments.length);
@@ -448,7 +453,7 @@ export default function CoursePlayer({ courseId, onComplete, onBack }: CoursePla
           }
           return newProgress;
         });
-      }, 300); // 0.3초마다 업데이트
+      }, updateInterval); // 9초마다 1% 진행 (실제 강의 속도)
     }
 
     return () => {
@@ -487,6 +492,26 @@ export default function CoursePlayer({ courseId, onComplete, onBack }: CoursePla
     const score = Math.round((correct / quizData.questions.length) * 100);
     markLessonComplete(currentLesson);
     alert(`퀴즈 완료! 점수: ${score}점 (${correct}/${quizData.questions.length})`);
+  };
+
+  // 세그먼트 건너뛰기 (15초 앞으로)
+  const skipForward = () => {
+    setProgress(prev => {
+      const newProgress = Math.min(prev + 15, 100); // 15% 앞으로 (약 2분 15초)
+      const segmentProgress = Math.floor((newProgress / 100) * lesson.content.segments.length);
+      setCurrentSegment(Math.min(segmentProgress, lesson.content.segments.length - 1));
+      return newProgress;
+    });
+  };
+
+  // 세그먼트 뒤로 가기 (15초 뒤로)
+  const skipBackward = () => {
+    setProgress(prev => {
+      const newProgress = Math.max(prev - 15, 0); // 15% 뒤로 (약 2분 15초)
+      const segmentProgress = Math.floor((newProgress / 100) * lesson.content.segments.length);
+      setCurrentSegment(Math.min(segmentProgress, lesson.content.segments.length - 1));
+      return newProgress;
+    });
   };
 
   const nextLesson = () => {
@@ -561,11 +586,11 @@ export default function CoursePlayer({ courseId, onComplete, onBack }: CoursePla
             </div>
 
             {/* 컨트롤 버튼 */}
-            <div className="flex justify-center space-x-6">
+            <div className="flex justify-center items-center space-x-4">
               <button
-                onClick={prevLesson}
-                disabled={currentLesson === 0}
-                className="p-3 bg-white bg-opacity-20 rounded-full disabled:opacity-50 hover:bg-opacity-30 transition-all"
+                onClick={skipBackward}
+                className="p-3 bg-white bg-opacity-20 rounded-full hover:bg-opacity-30 transition-all"
+                title="15초 뒤로"
               >
                 <SkipBack className="w-6 h-6" />
               </button>
@@ -582,12 +607,18 @@ export default function CoursePlayer({ courseId, onComplete, onBack }: CoursePla
               </button>
 
               <button
-                onClick={nextLesson}
-                disabled={currentLesson === course.lessons.length - 1}
-                className="p-3 bg-white bg-opacity-20 rounded-full disabled:opacity-50 hover:bg-opacity-30 transition-all"
+                onClick={skipForward}
+                className="p-3 bg-white bg-opacity-20 rounded-full hover:bg-opacity-30 transition-all"
+                title="15초 앞으로"
               >
                 <SkipForward className="w-6 h-6" />
               </button>
+            </div>
+
+            {/* 재생 속도 및 정보 */}
+            <div className="flex justify-between items-center text-sm text-blue-200 mt-4">
+              <div>강의 속도: 5배속 (데모용 3분)</div>
+              <div>{Math.round((currentSegment + 1) / lesson.content.segments.length * 100)}% 완료</div>
             </div>
           </div>
         </div>
