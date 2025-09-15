@@ -2,9 +2,12 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, TrendingUp, TrendingDown, Globe, Wallet, AlertCircle, CheckCircle } from 'lucide-react';
+import { ArrowLeft, TrendingUp, TrendingDown, Globe, Wallet, AlertCircle, CheckCircle, BarChart3, Brain, Activity } from 'lucide-react';
 import { useWeb3Context } from '../../contexts/Web3Context';
 import { CarbonCredit, Transaction, Notification } from '../../types';
+import OrderBook from '../../components/trading/OrderBook';
+import PricePrediction from '../../components/ai/PricePrediction';
+import AdvancedChart from '../../components/analytics/AdvancedChart';
 
 const mockCarbonCredits: CarbonCredit[] = [
   {
@@ -57,6 +60,7 @@ export default function TradingPage() {
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [isProcessing, setIsProcessing] = useState(false);
   const [notification, setNotification] = useState<Notification | null>(null);
+  const [activeTab, setActiveTab] = useState<'trading' | 'orderbook' | 'prediction' | 'chart'>('trading');
 
   const showNotification = (type: 'success' | 'error', message: string) => {
     setNotification({ type, message });
@@ -173,6 +177,59 @@ export default function TradingPage() {
       </header>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {/* Advanced Features Tabs */}
+        <div className="mb-8">
+          <div className="border-b border-gray-200">
+            <nav className="-mb-px flex space-x-8">
+              <button
+                onClick={() => setActiveTab('trading')}
+                className={`py-4 px-1 border-b-2 font-medium text-sm ${
+                  activeTab === 'trading'
+                    ? 'border-green-500 text-green-600'
+                    : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                }`}
+              >
+                기본 거래
+              </button>
+              <button
+                onClick={() => setActiveTab('orderbook')}
+                className={`py-4 px-1 border-b-2 font-medium text-sm flex items-center ${
+                  activeTab === 'orderbook'
+                    ? 'border-blue-500 text-blue-600'
+                    : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                }`}
+              >
+                <Activity className="w-4 h-4 mr-2" />
+                실시간 호가창
+              </button>
+              <button
+                onClick={() => setActiveTab('prediction')}
+                className={`py-4 px-1 border-b-2 font-medium text-sm flex items-center ${
+                  activeTab === 'prediction'
+                    ? 'border-purple-500 text-purple-600'
+                    : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                }`}
+              >
+                <Brain className="w-4 h-4 mr-2" />
+                AI 가격 예측
+              </button>
+              <button
+                onClick={() => setActiveTab('chart')}
+                className={`py-4 px-1 border-b-2 font-medium text-sm flex items-center ${
+                  activeTab === 'chart'
+                    ? 'border-indigo-500 text-indigo-600'
+                    : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                }`}
+              >
+                <BarChart3 className="w-4 h-4 mr-2" />
+                고급 차트 분석
+              </button>
+            </nav>
+          </div>
+        </div>
+
+        {/* Tab Content */}
+        {activeTab === 'trading' && (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {/* Market Data */}
           <div className="lg:col-span-2">
@@ -395,6 +452,40 @@ export default function TradingPage() {
             </div>
           </div>
         </div>
+        )}
+
+        {/* OrderBook Tab */}
+        {activeTab === 'orderbook' && (
+          <div className="space-y-6">
+            <OrderBook
+              creditId={selectedCredit?.id}
+              creditName={selectedCredit?.name}
+              currentPrice={selectedCredit?.price}
+            />
+          </div>
+        )}
+
+        {/* AI Prediction Tab */}
+        {activeTab === 'prediction' && (
+          <div className="space-y-6">
+            <PricePrediction
+              creditId={selectedCredit?.id}
+              creditName={selectedCredit?.name}
+              currentPrice={selectedCredit?.price}
+            />
+          </div>
+        )}
+
+        {/* Advanced Chart Tab */}
+        {activeTab === 'chart' && (
+          <div className="space-y-6">
+            <AdvancedChart
+              creditId={selectedCredit?.id}
+              creditName={selectedCredit?.name}
+              currentPrice={selectedCredit?.price}
+            />
+          </div>
+        )}
       </div>
     </div>
   );

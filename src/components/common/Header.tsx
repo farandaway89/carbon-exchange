@@ -21,7 +21,7 @@ const Header: React.FC = () => {
           </div>
 
           {/* 네비게이션 */}
-          <nav className="flex space-x-8" role="navigation" aria-label="주요 메뉴">
+          <nav className="hidden lg:flex space-x-4" role="navigation" aria-label="주요 메뉴">
             <Link
               href="/"
               className="text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white transition-colors focus:outline-none focus:ring-2 focus:ring-green-500 rounded px-2 py-1"
@@ -35,22 +35,34 @@ const Header: React.FC = () => {
               거래
             </Link>
             <Link
+              href="/portfolio"
+              className="text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white transition-colors focus:outline-none focus:ring-2 focus:ring-green-500 rounded px-2 py-1"
+            >
+              포트폴리오
+            </Link>
+            <Link
+              href="/analytics"
+              className="text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white transition-colors focus:outline-none focus:ring-2 focus:ring-green-500 rounded px-2 py-1"
+            >
+              분석
+            </Link>
+            <Link
               href="/esg"
               className="text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white transition-colors focus:outline-none focus:ring-2 focus:ring-green-500 rounded px-2 py-1"
             >
               ESG
             </Link>
             <Link
-              href="/dashboard"
+              href="/enterprise"
               className="text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white transition-colors focus:outline-none focus:ring-2 focus:ring-green-500 rounded px-2 py-1"
             >
-              대시보드
+              기업용
             </Link>
             <Link
               href="/learn"
               className="text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white transition-colors focus:outline-none focus:ring-2 focus:ring-green-500 rounded px-2 py-1"
             >
-              학습센터
+              학습
             </Link>
           </nav>
 

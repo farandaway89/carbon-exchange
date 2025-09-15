@@ -47,37 +47,39 @@ export default function Home() {
               블록체인 기술로 투명하고 안전한 탄소배출권 거래를 실현합니다.
               지속가능한 미래를 위한 ESG 경영의 새로운 표준을 만들어가세요.
             </p>
-            <div className="mt-5 max-w-md mx-auto sm:flex sm:justify-center md:mt-8 space-y-3 sm:space-y-0 sm:space-x-3">
-              <Link href="/trading" className="block w-full sm:w-auto">
-                <Button
-                  variant="primary"
-                  size="lg"
-                  icon={TrendingUp}
-                  className="w-full transform hover:scale-105 transition-all duration-200"
-                >
-                  거래 시작하기
-                </Button>
-              </Link>
-              <Link href="/learn" className="block w-full sm:w-auto">
-                <Button
-                  variant="outline"
-                  size="lg"
-                  icon={BookOpen}
-                  className="w-full transform hover:scale-105 transition-all duration-200"
-                >
-                  학습센터
-                </Button>
-              </Link>
-              <Link href="/calculator" className="block w-full sm:w-auto">
-                <Button
-                  variant="secondary"
-                  size="lg"
-                  icon={Calculator}
-                  className="w-full transform hover:scale-105 transition-all duration-200"
-                >
-                  탄소계산기
-                </Button>
-              </Link>
+            <div className="mt-5 mx-auto md:mt-8">
+              <div className="flex flex-col sm:flex-row justify-center items-center gap-3 max-w-2xl mx-auto">
+                <Link href="/trading" className="w-full sm:w-auto">
+                  <Button
+                    variant="primary"
+                    size="lg"
+                    icon={TrendingUp}
+                    className="w-full sm:w-auto transform hover:scale-105 transition-all duration-200"
+                  >
+                    거래 시작하기
+                  </Button>
+                </Link>
+                <Link href="/learn" className="w-full sm:w-auto">
+                  <Button
+                    variant="outline"
+                    size="lg"
+                    icon={BookOpen}
+                    className="w-full sm:w-auto transform hover:scale-105 transition-all duration-200"
+                  >
+                    학습센터
+                  </Button>
+                </Link>
+                <Link href="/calculator" className="w-full sm:w-auto">
+                  <Button
+                    variant="secondary"
+                    size="lg"
+                    icon={Calculator}
+                    className="w-full sm:w-auto transform hover:scale-105 transition-all duration-200"
+                  >
+                    탄소계산기
+                  </Button>
+                </Link>
+              </div>
             </div>
           </div>
         </div>
@@ -228,7 +230,7 @@ export default function Home() {
           </div>
           <div className="mt-8 border-t border-gray-700 dark:border-gray-600 pt-8 transition-colors">
             <p className="text-base text-gray-400 dark:text-gray-500 xl:text-center transition-colors">
-              &copy; 2024 Carbon Exchange. 지속가능한 미래를 위한 혁신.
+              &copy; 2025 Carbon Exchange. 지속가능한 미래를 위한 혁신.
             </p>
           </div>
         </div>
