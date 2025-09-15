@@ -182,6 +182,8 @@ const faqItems = [
 export default function LearnPage() {
   const [selectedCategory, setSelectedCategory] = useState('전체');
   const [isLoading, setIsLoading] = useState(false);
+  const [learningProgress, setLearningProgress] = useState<{[key: string]: number}>({});
+  const [currentLearning, setCurrentLearning] = useState<string | null>(null);
 
   const categories = ['전체', '기초', 'ESG', '기술', '거래전략'];
 
@@ -209,6 +211,35 @@ export default function LearnPage() {
       default:
         return '초급';
     }
+  };
+
+  // 학습 시작 함수
+  const startLearning = (sectionId: string) => {
+    setCurrentLearning(sectionId);
+    setIsLoading(true);
+
+    // 시뮬레이션: 진도 업데이트
+    let progress = 0;
+    const progressInterval = setInterval(() => {
+      progress += 10;
+      setLearningProgress(prev => ({
+        ...prev,
+        [sectionId]: progress
+      }));
+
+      if (progress >= 100) {
+        clearInterval(progressInterval);
+        setCurrentLearning(null);
+        setIsLoading(false);
+        alert(`"${learningSections.find(s => s.id === sectionId)?.title}" 학습이 완료되었습니다!`);
+      }
+    }, 500);
+  };
+
+  // 강의 시작 함수
+  const startCourse = (courseId: string, courseTitle: string) => {
+    alert(`"${courseTitle}" 강의를 시작합니다. 새 탭에서 강의 페이지가 열립니다.`);
+    // 실제로는 강의 페이지로 라우팅
   };
 
   return (
@@ -301,9 +332,112 @@ export default function LearnPage() {
                   ))}
                 </ul>
                 
-                <button className="mt-6 w-full bg-green-600 hover:bg-green-700 text-white py-3 px-4 rounded-lg font-medium">
-                  학습 시작하기
-                </button>
+                <div className="mt-6">
+                  {/* 진도 표시 */}
+                  {learningProgress[section.id] && (
+                    <div className="mb-4">
+                      <div className="flex justify-between text-sm text-gray-600 mb-1">
+                        <span>진도</span>
+                        <span>{learningProgress[section.id]}%</span>
+                      </div>
+                      <div className="w-full bg-gray-200 rounded-full h-2">
+                        <div
+                          className="bg-green-600 h-2 rounded-full transition-all duration-300"
+                          style={{ width: `${learningProgress[section.id]}%` }}
+                        ></div>
+                      </div>
+                    </div>
+                  )}
+
+                  <button
+                    onClick={() => startLearning(section.id)}
+                    disabled={currentLearning === section.id}
+                    className={`w-full py-3 px-4 rounded-lg font-medium transition-colors ${
+                      currentLearning === section.id
+                        ? 'bg-gray-400 cursor-not-allowed text-white'
+                        : learningProgress[section.id] === 100
+                        ? 'bg-blue-600 hover:bg-blue-700 text-white'
+                        : 'bg-green-600 hover:bg-green-700 text-white'
+                    }`}
+                  >
+                    {currentLearning === section.id ? (
+                      <div className="flex items-center justify-center">
+                        <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+                        학습 중...
+                      </div>
+                    ) : learningProgress[section.id] === 100 ? (
+                      '다시 학습하기'
+                    ) : learningProgress[section.id] ? (
+                      '계속 학습하기'
+                    ) : (
+                      '학습 시작하기'
+                    )}
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Featured Courses */}
+        <div className="mb-16">
+          <h2 className="text-3xl font-bold text-center mb-12">추천 강의</h2>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {featuredCourses.slice(0, 6).map((course) => (
+              <div key={course.id} className="bg-white rounded-lg shadow-lg overflow-hidden hover:shadow-xl transition-shadow">
+                <div className="h-48 bg-gradient-to-br from-green-400 to-blue-500 flex items-center justify-center">
+                  <BookOpen className="h-16 w-16 text-white opacity-80" />
+                </div>
+
+                <div className="p-6">
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="text-xs font-medium text-green-600 bg-green-100 px-2 py-1 rounded">
+                      {course.category}
+                    </span>
+                    {course.isNew && (
+                      <span className="text-xs font-medium text-red-600 bg-red-100 px-2 py-1 rounded">
+                        NEW
+                      </span>
+                    )}
+                  </div>
+
+                  <h3 className="text-lg font-semibold text-gray-900 mb-2 line-clamp-2">
+                    {course.title}
+                  </h3>
+
+                  <p className="text-gray-600 text-sm mb-4 line-clamp-2">
+                    {course.description}
+                  </p>
+
+                  <div className="flex items-center justify-between text-sm text-gray-500 mb-4">
+                    <span className="flex items-center">
+                      <Clock className="h-4 w-4 mr-1" />
+                      {course.duration}
+                    </span>
+                    <span className="flex items-center">
+                      <Star className="h-4 w-4 mr-1 fill-current text-yellow-400" />
+                      {course.rating}
+                    </span>
+                  </div>
+
+                  <div className="flex items-center justify-between mb-4">
+                    <span className="text-sm text-gray-600">
+                      강사: {course.instructor}
+                    </span>
+                    <span className="text-sm text-gray-600">
+                      {course.lessons}개 강의
+                    </span>
+                  </div>
+
+                  <button
+                    onClick={() => startCourse(course.id, course.title)}
+                    className="w-full bg-blue-600 hover:bg-blue-700 text-white py-2 px-4 rounded-lg font-medium transition-colors flex items-center justify-center"
+                  >
+                    <Play className="h-4 w-4 mr-2" />
+                    강의 시작하기
+                  </button>
+                </div>
               </div>
             ))}
           </div>
