@@ -6,6 +6,7 @@ import { BookOpen, Users, Shield, TrendingUp, CheckCircle, ExternalLink, Play, C
 import { Button, CardSkeleton } from '../../components/ui';
 import { Header } from '../../components/common';
 import LearningModule from '../../components/learning/LearningModule';
+import CoursePlayer from '../../components/learning/CoursePlayer';
 
 interface LearnSection {
   id: string;
@@ -186,6 +187,7 @@ export default function LearnPage() {
   const [learningProgress, setLearningProgress] = useState<{[key: string]: number}>({});
   const [currentLearning, setCurrentLearning] = useState<string | null>(null);
   const [activeModule, setActiveModule] = useState<string | null>(null);
+  const [activeCourse, setActiveCourse] = useState<string | null>(null);
 
   const categories = ['전체', '기초', 'ESG', '기술', '거래전략'];
 
@@ -230,11 +232,27 @@ export default function LearnPage() {
     alert(`학습 완료! 점수: ${score}점`);
   };
 
-  // 강의 시작 함수
+  // 강의 시작 함수 (실제 강의 플레이어 실행)
   const startCourse = (courseId: string, courseTitle: string) => {
-    alert(`"${courseTitle}" 강의를 시작합니다. 새 탭에서 강의 페이지가 열립니다.`);
-    // 실제로는 강의 페이지로 라우팅
+    setActiveCourse(courseId);
   };
+
+  // 강의 완료 처리
+  const handleCourseComplete = (courseId: string, score: number) => {
+    setActiveCourse(null);
+    alert(`강의 완료! "${featuredCourses.find(c => c.id === courseId)?.title}" 점수: ${score}점`);
+  };
+
+  // 활성 강의가 있으면 강의 플레이어 표시
+  if (activeCourse) {
+    return (
+      <CoursePlayer
+        courseId={activeCourse}
+        onComplete={(score) => handleCourseComplete(activeCourse, score)}
+        onBack={() => setActiveCourse(null)}
+      />
+    );
+  }
 
   // 활성 모듈이 있으면 해당 모듈 표시
   if (activeModule) {
