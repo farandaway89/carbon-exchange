@@ -1,20 +1,45 @@
 'use client';
 
+import { useState } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, Globe, BookOpen, Users, Shield, TrendingUp, CheckCircle, ExternalLink } from 'lucide-react';
+import { BookOpen, Users, Shield, TrendingUp, CheckCircle, ExternalLink, Play, Clock, Star, ArrowRight, Calculator, HelpCircle, FileText, Award, Target } from 'lucide-react';
+import { Button, CardSkeleton } from '../../components/ui';
+import { Header } from '../../components/common';
 
 interface LearnSection {
+  id: string;
   title: string;
   description: string;
-  icon: React.ReactNode;
+  icon: any;
   topics: string[];
+  duration: string;
+  difficulty: 'beginner' | 'intermediate' | 'advanced';
+  progress?: number;
+}
+
+interface Course {
+  id: string;
+  title: string;
+  description: string;
+  thumbnail: string;
+  instructor: string;
+  duration: string;
+  lessons: number;
+  rating: number;
+  category: string;
+  isNew?: boolean;
+  isFeatured?: boolean;
 }
 
 const learningSections: LearnSection[] = [
   {
+    id: '1',
     title: '탄소배출권 기초',
     description: '탄소배출권의 개념과 작동 원리를 이해해보세요',
-    icon: <BookOpen className="h-6 w-6" />,
+    icon: BookOpen,
+    duration: '2시간',
+    difficulty: 'beginner',
+    progress: 0,
     topics: [
       '탄소배출권이란 무엇인가?',
       '탄소 시장의 종류 (의무시장 vs 자발적 시장)',
@@ -23,9 +48,13 @@ const learningSections: LearnSection[] = [
     ]
   },
   {
+    id: '2',
     title: 'ESG와 지속가능성',
     description: 'ESG 경영과 탄소배출권의 관계를 학습하세요',
-    icon: <Users className="h-6 w-6" />,
+    icon: Users,
+    duration: '3시간',
+    difficulty: 'intermediate',
+    progress: 0,
     topics: [
       'ESG 경영의 중요성',
       '환경(E) 지표 측정 방법',
@@ -34,9 +63,13 @@ const learningSections: LearnSection[] = [
     ]
   },
   {
+    id: '3',
     title: '블록체인 기술',
     description: '블록체인이 탄소 시장에 미치는 영향을 알아보세요',
-    icon: <Shield className="h-6 w-6" />,
+    icon: Shield,
+    duration: '2.5시간',
+    difficulty: 'intermediate',
+    progress: 0,
     topics: [
       '블록체인 기반 탄소 거래의 장점',
       '스마트 컨트랙트 활용',
@@ -45,15 +78,85 @@ const learningSections: LearnSection[] = [
     ]
   },
   {
+    id: '4',
     title: '거래 전략',
     description: '효과적인 탄소배출권 거래 전략을 배워보세요',
-    icon: <TrendingUp className="h-6 w-6" />,
+    icon: TrendingUp,
+    duration: '4시간',
+    difficulty: 'advanced',
+    progress: 0,
     topics: [
       '시장 분석 방법',
       '포트폴리오 다각화',
       '리스크 관리',
       '장기 투자 전략'
     ]
+  }
+];
+
+const featuredCourses: Course[] = [
+  {
+    id: '1',
+    title: '탄소배출권 거래 완전 정복',
+    description: '기초부터 실전까지, 탄소배출권 거래의 모든 것을 배우는 종합 과정',
+    thumbnail: '/api/placeholder/course-1',
+    instructor: '김환경 박사',
+    duration: '8시간',
+    lessons: 24,
+    rating: 4.9,
+    category: '종합',
+    isFeatured: true,
+    isNew: false
+  },
+  {
+    id: '2',
+    title: 'ESG 투자 전략과 실무',
+    description: 'ESG 기준을 활용한 지속가능한 투자 포트폴리오 구성법',
+    thumbnail: '/api/placeholder/course-2',
+    instructor: '박지속 전문가',
+    duration: '6시간',
+    lessons: 18,
+    rating: 4.8,
+    category: 'ESG',
+    isFeatured: true,
+    isNew: true
+  },
+  {
+    id: '3',
+    title: '블록체인 기반 탄소거래',
+    description: '스마트 컨트랙트와 DeFi를 활용한 차세대 탄소시장 이해',
+    thumbnail: '/api/placeholder/course-3',
+    instructor: '이블록 개발자',
+    duration: '5시간',
+    lessons: 15,
+    rating: 4.7,
+    category: '기술',
+    isFeatured: false,
+    isNew: true
+  }
+];
+
+const quickActions = [
+  {
+    title: '탄소계산기',
+    description: '개인/기업 탄소발자국 측정',
+    icon: Calculator,
+    href: '/calculator',
+    color: 'bg-blue-100 text-blue-600 dark:bg-blue-900 dark:text-blue-400'
+  },
+  {
+    title: 'FAQ',
+    description: '자주 묻는 질문과 답변',
+    icon: HelpCircle,
+    href: '/faq',
+    color: 'bg-green-100 text-green-600 dark:bg-green-900 dark:text-green-400'
+  },
+  {
+    title: '용어집',
+    description: '전문 용어 사전',
+    icon: FileText,
+    href: '/glossary',
+    color: 'bg-purple-100 text-purple-600 dark:bg-purple-900 dark:text-purple-400'
   }
 ];
 
@@ -77,46 +180,94 @@ const faqItems = [
 ];
 
 export default function LearnPage() {
+  const [selectedCategory, setSelectedCategory] = useState('전체');
+  const [isLoading, setIsLoading] = useState(false);
+
+  const categories = ['전체', '기초', 'ESG', '기술', '거래전략'];
+
+  const getDifficultyColor = (difficulty: string) => {
+    switch (difficulty) {
+      case 'beginner':
+        return 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300';
+      case 'intermediate':
+        return 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900 dark:text-yellow-300';
+      case 'advanced':
+        return 'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-300';
+      default:
+        return 'bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300';
+    }
+  };
+
+  const getDifficultyText = (difficulty: string) => {
+    switch (difficulty) {
+      case 'beginner':
+        return '초급';
+      case 'intermediate':
+        return '중급';
+      case 'advanced':
+        return '고급';
+      default:
+        return '초급';
+    }
+  };
+
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* Header */}
-      <header className="bg-white shadow-sm border-b">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center py-6">
-            <div className="flex items-center">
-              <Link href="/" className="mr-4">
-                <ArrowLeft className="h-6 w-6 text-gray-600 hover:text-gray-900" />
-              </Link>
-              <Globe className="h-8 w-8 text-green-600 mr-2" />
-              <h1 className="text-2xl font-bold text-gray-900">학습 센터</h1>
-            </div>
-          </div>
-        </div>
-      </header>
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 transition-colors">
+      <Header />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         {/* Hero Section */}
         <div className="text-center mb-16">
-          <h1 className="text-4xl font-extrabold text-gray-900 sm:text-5xl mb-6">
-            탄소배출권 거래의 모든 것
+          <div className="flex justify-center mb-6">
+            <div className="bg-green-100 dark:bg-green-900 p-4 rounded-full">
+              <BookOpen className="h-10 w-10 text-green-600 dark:text-green-400" />
+            </div>
+          </div>
+          <h1 className="text-4xl font-extrabold text-gray-900 dark:text-white sm:text-5xl mb-6">
+            ESG & 탄소배출권 학습센터
           </h1>
-          <p className="text-xl text-gray-600 max-w-3xl mx-auto mb-8">
+          <p className="text-xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto mb-8">
             탄소배출권, ESG, 블록체인의 기초부터 고급 거래 전략까지
             전문가가 엄선한 학습 자료로 시작하세요
           </p>
-          
-          <div className="bg-blue-50 rounded-lg p-6 max-w-4xl mx-auto">
+
+          <div className="bg-gradient-to-r from-blue-50 to-green-50 dark:from-blue-900/20 dark:to-green-900/20 rounded-xl p-8 max-w-4xl mx-auto transition-colors">
             <div className="flex items-center justify-center mb-4">
-              <CheckCircle className="h-8 w-8 text-blue-600 mr-3" />
-              <h3 className="text-lg font-semibold text-blue-900">
+              <Target className="h-8 w-8 text-green-600 dark:text-green-400 mr-3" />
+              <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
                 왜 탄소배출권 거래가 중요한가요?
               </h3>
             </div>
-            <p className="text-blue-800">
-              2030년까지 전 세계 탄소배출량을 45% 줄여야 하는 상황에서, 
+            <p className="text-gray-700 dark:text-gray-300 leading-relaxed">
+              2030년까지 전 세계 탄소배출량을 45% 줄여야 하는 상황에서,
               탄소배출권 시장은 연간 1,000억 달러 규모로 성장하고 있습니다.
               기업들은 탄소중립 달성을 위해 효율적인 탄소 관리가 필수가 되었습니다.
             </p>
+          </div>
+        </div>
+
+        {/* Quick Actions */}
+        <div className="mb-12">
+          <h2 className="text-2xl font-bold text-gray-900 dark:text-white text-center mb-8">
+            빠른 시작
+          </h2>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {quickActions.map((action) => (
+              <Link key={action.title} href={action.href}>
+                <div className="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-soft hover:shadow-medium transition-all duration-200 cursor-pointer group">
+                  <div className={`w-12 h-12 rounded-lg ${action.color} flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-200`}>
+                    <action.icon className="h-6 w-6" />
+                  </div>
+                  <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
+                    {action.title}
+                  </h3>
+                  <p className="text-gray-600 dark:text-gray-300 text-sm">
+                    {action.description}
+                  </p>
+                  <ArrowRight className="h-4 w-4 text-green-600 dark:text-green-400 mt-3 group-hover:translate-x-1 transition-transform duration-200" />
+                </div>
+              </Link>
+            ))}
           </div>
         </div>
 
