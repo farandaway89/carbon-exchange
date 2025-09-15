@@ -41,7 +41,7 @@ export default function AdvancedChart({ creditId, creditName, currentPrice = 25.
       const periods = { '1D': 24, '1W': 7 * 24, '1M': 30 * 24, '3M': 90 * 24 };
       const dataPoints = periods[timeframe];
 
-      let data: ChartDataPoint[] = [];
+      const data: ChartDataPoint[] = [];
       let basePrice = currentPrice;
 
       for (let i = dataPoints; i >= 0; i--) {
