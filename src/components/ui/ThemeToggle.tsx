@@ -55,9 +55,7 @@ const ThemeToggle: React.FC = () => {
       icon={Icon}
       aria-label={`현재: ${getThemeLabel()}, 클릭하여 변경`}
       className="transition-all duration-200 hover:scale-105"
-    >
-      {/* 빈 children */}
-    </Button>
+    />
   );
 };
 

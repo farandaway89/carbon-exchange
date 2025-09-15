@@ -10,7 +10,7 @@ interface LearnSection {
   id: string;
   title: string;
   description: string;
-  icon: any;
+  icon: string;
   topics: string[];
   duration: string;
   difficulty: 'beginner' | 'intermediate' | 'advanced';
@@ -36,7 +36,7 @@ const learningSections: LearnSection[] = [
     id: '1',
     title: '탄소배출권 기초',
     description: '탄소배출권의 개념과 작동 원리를 이해해보세요',
-    icon: BookOpen,
+    icon: 'BookOpen',
     duration: '2시간',
     difficulty: 'beginner',
     progress: 0,
@@ -51,7 +51,7 @@ const learningSections: LearnSection[] = [
     id: '2',
     title: 'ESG와 지속가능성',
     description: 'ESG 경영과 탄소배출권의 관계를 학습하세요',
-    icon: Users,
+    icon: 'Users',
     duration: '3시간',
     difficulty: 'intermediate',
     progress: 0,
@@ -66,7 +66,7 @@ const learningSections: LearnSection[] = [
     id: '3',
     title: '블록체인 기술',
     description: '블록체인이 탄소 시장에 미치는 영향을 알아보세요',
-    icon: Shield,
+    icon: 'Shield',
     duration: '2.5시간',
     difficulty: 'intermediate',
     progress: 0,
@@ -81,7 +81,7 @@ const learningSections: LearnSection[] = [
     id: '4',
     title: '거래 전략',
     description: '효과적인 탄소배출권 거래 전략을 배워보세요',
-    icon: TrendingUp,
+    icon: 'TrendingUp',
     duration: '4시간',
     difficulty: 'advanced',
     progress: 0,
@@ -140,21 +140,21 @@ const quickActions = [
   {
     title: '탄소계산기',
     description: '개인/기업 탄소발자국 측정',
-    icon: Calculator,
+    icon: 'Calculator',
     href: '/calculator',
     color: 'bg-blue-100 text-blue-600 dark:bg-blue-900 dark:text-blue-400'
   },
   {
     title: 'FAQ',
     description: '자주 묻는 질문과 답변',
-    icon: HelpCircle,
+    icon: 'HelpCircle',
     href: '/faq',
     color: 'bg-green-100 text-green-600 dark:bg-green-900 dark:text-green-400'
   },
   {
     title: '용어집',
     description: '전문 용어 사전',
-    icon: FileText,
+    icon: 'FileText',
     href: '/glossary',
     color: 'bg-purple-100 text-purple-600 dark:bg-purple-900 dark:text-purple-400'
   }
@@ -252,22 +252,27 @@ export default function LearnPage() {
             빠른 시작
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {quickActions.map((action) => (
-              <Link key={action.title} href={action.href}>
-                <div className="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-soft hover:shadow-medium transition-all duration-200 cursor-pointer group">
-                  <div className={`w-12 h-12 rounded-lg ${action.color} flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-200`}>
-                    <action.icon className="h-6 w-6" />
+            {quickActions.map((action) => {
+              const IconComponent = action.icon === 'Calculator' ? Calculator :
+                                   action.icon === 'HelpCircle' ? HelpCircle : FileText;
+
+              return (
+                <Link key={action.title} href={action.href}>
+                  <div className="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-soft hover:shadow-medium transition-all duration-200 cursor-pointer group">
+                    <div className={`w-12 h-12 rounded-lg ${action.color} flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-200`}>
+                      <IconComponent className="h-6 w-6" />
+                    </div>
+                    <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
+                      {action.title}
+                    </h3>
+                    <p className="text-gray-600 dark:text-gray-300 text-sm">
+                      {action.description}
+                    </p>
+                    <ArrowRight className="h-4 w-4 text-green-600 dark:text-green-400 mt-3 group-hover:translate-x-1 transition-transform duration-200" />
                   </div>
-                  <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
-                    {action.title}
-                  </h3>
-                  <p className="text-gray-600 dark:text-gray-300 text-sm">
-                    {action.description}
-                  </p>
-                  <ArrowRight className="h-4 w-4 text-green-600 dark:text-green-400 mt-3 group-hover:translate-x-1 transition-transform duration-200" />
-                </div>
-              </Link>
-            ))}
+                </Link>
+              );
+            })}
           </div>
         </div>
 
