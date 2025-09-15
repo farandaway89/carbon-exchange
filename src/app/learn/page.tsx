@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { BookOpen, Users, Shield, TrendingUp, CheckCircle, ExternalLink, Play, Clock, Star, ArrowRight, Calculator, HelpCircle, FileText, Award, Target } from 'lucide-react';
 import { Button, CardSkeleton } from '../../components/ui';
 import { Header } from '../../components/common';
+import LearningModule from '../../components/learning/LearningModule';
 
 interface LearnSection {
   id: string;
@@ -184,6 +185,7 @@ export default function LearnPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [learningProgress, setLearningProgress] = useState<{[key: string]: number}>({});
   const [currentLearning, setCurrentLearning] = useState<string | null>(null);
+  const [activeModule, setActiveModule] = useState<string | null>(null);
 
   const categories = ['전체', '기초', 'ESG', '기술', '거래전략'];
 
@@ -213,27 +215,19 @@ export default function LearnPage() {
     }
   };
 
-  // 학습 시작 함수
+  // 학습 시작 함수 (실제 시뮬레이터 실행)
   const startLearning = (sectionId: string) => {
-    setCurrentLearning(sectionId);
-    setIsLoading(true);
+    setActiveModule(sectionId);
+  };
 
-    // 시뮬레이션: 진도 업데이트
-    let progress = 0;
-    const progressInterval = setInterval(() => {
-      progress += 10;
-      setLearningProgress(prev => ({
-        ...prev,
-        [sectionId]: progress
-      }));
-
-      if (progress >= 100) {
-        clearInterval(progressInterval);
-        setCurrentLearning(null);
-        setIsLoading(false);
-        alert(`"${learningSections.find(s => s.id === sectionId)?.title}" 학습이 완료되었습니다!`);
-      }
-    }, 500);
+  // 모듈 완료 처리
+  const handleModuleComplete = (sectionId: string, score: number) => {
+    setLearningProgress(prev => ({
+      ...prev,
+      [sectionId]: 100
+    }));
+    setActiveModule(null);
+    alert(`학습 완료! 점수: ${score}점`);
   };
 
   // 강의 시작 함수
@@ -241,6 +235,19 @@ export default function LearnPage() {
     alert(`"${courseTitle}" 강의를 시작합니다. 새 탭에서 강의 페이지가 열립니다.`);
     // 실제로는 강의 페이지로 라우팅
   };
+
+  // 활성 모듈이 있으면 해당 모듈 표시
+  if (activeModule) {
+    const section = learningSections.find(s => s.id === activeModule);
+    return (
+      <LearningModule
+        moduleId={activeModule}
+        moduleTitle={section?.title || '학습 모듈'}
+        onComplete={(score) => handleModuleComplete(activeModule, score)}
+        onBack={() => setActiveModule(null)}
+      />
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 transition-colors">
