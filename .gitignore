@@ -36,6 +36,12 @@ yarn-error.log*
 # vercel
 .vercel
 
+# Portfolio HTML files
+*.html
+
+# Backup files
+*.backup
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts
